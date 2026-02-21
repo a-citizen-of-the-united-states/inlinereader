@@ -1,0 +1,40 @@
+Essay on Money, as a Medium of Commerce (1786) — License & provenance
+=================================================================
+
+This repository file:
+- File: Essay_on_Money_1786_modernized_American_English.patched.txt
+- What it is: A reader-friendly modernization of an 18th-century pamphlet text.
+  Changes are limited to OCR/typographical corrections, punctuation/spacing cleanup,
+  select archaic-notation expansions, American-English spelling normalization, and
+  compound-word normalization (e.g., “every thing” → “everything”) while preserving
+  the author’s meaning.
+
+Source (base work):
+- Title: Essay on money, as a medium of commerce; with remarks, on the advantages and disadvantages
+  of paper admitted into general circulation. By a citizen of the United States.
+- Publication date: 1786
+- Original authorship: Anonymous on the title page; commonly attributed to John Witherspoon in
+  some catalogs/metadata.
+- Digitized scan/OCR source: Internet Archive
+  https://archive.org/details/bim_eighteenth-century_essay-on-money-as-a-med_witherspoon-john-presi_1786
+
+Copyright status (base work):
+- The underlying work was published in 1786 and is generally treated as public domain in the
+  United States (and in many other jurisdictions). If you are outside the U.S., verify local rules.
+
+Internet Archive note:
+- Internet Archive does not guarantee the copyright/licensing status of hosted items; users must
+  ensure their use is non-infringing.
+
+License for this file’s editorial contributions (the modernization/edits):
+- SPDX-License-Identifier: CC0-1.0
+- The editor’s original contributions (OCR fixes, normalization, and modernization edits) are
+  dedicated to the public domain under CC0 1.0 Universal, to the extent possible under law.
+  This dedication does not and cannot restrict the public-domain underlying text.
+
+No warranty:
+- This text is provided “AS IS”, without warranty of any kind. Use at your own risk.
+
+Attribution note (optional, non-binding):
+- If you want to credit the modernization work: “Modernized and corrected from an Internet Archive
+  scan/OCR; editorial contributions released under CC0-1.0.”

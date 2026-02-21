@@ -1,0 +1,26 @@
+{
+  "speed": {
+    "default": 0.5,
+    "minWpm": 30,
+    "maxWpm": 520
+  },
+  "buffer": {
+    "secondsAhead": 60,
+    "historySeconds": 60
+  },
+  "file": {
+    "chunkBytes": 4096,
+    "maxQueueTokens": 80,
+    "resumeQueueTokens": 10
+  },
+  "decorators": {
+    "duplicateRuns": {
+      "keyMode": "edgePunct",
+      "superscriptMode": "runs",
+      "superscriptMinWpm": 380,
+      "lookaheadTokens": 32,
+      "showAfterWord": true,
+      "rewindContext": true
+    }
+  }
+}

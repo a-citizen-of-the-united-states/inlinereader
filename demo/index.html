@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>InlineReader Demo</title>
+  <link rel="stylesheet" href="demo.css" />
+
+</head>
+<body>
+
+<main id="readerHost">
+  <div id="hint">Hold anywhere to rewind</div>
+
+  <div id="readerLayer">
+    <!-- canvas is created here -->
+    <div id="progress-container" aria-hidden="true">
+      <div id="progress-bar"></div>
+    </div>
+  </div>
+</main>
+
+
+
+
+  <footer class="controls">
+    <button id="playPause">▶</button>
+
+    <label class="speed">
+      <span>Slow</span>
+      <input id="speedSlider" type="range" min="0" max="1" step="0.01" />
+      <span>Fast</span>
+    </label>
+
+    <div class="fileGroup">
+      <input id="fileInput" type="file" accept=".txt" hidden />
+      <button id="loadFile">Load File</button>
+      <button id="replay" disabled>Replay</button>
+
+      <div class="progressGroup" aria-label="Progress">
+        <label class="progress">
+          <span>0%</span>
+          <input id="progressSlider" type="range" min="0" max="100" step="1" value="0" disabled />
+          <span>100%</span>
+        </label>
+        <div id="progressPercent" class="progressPercent">0%</div>
+      </div>
+
+
+
+<div class="seekGroup" aria-label="Seek">
+  <label class="seek">
+    <span>0%</span>
+    <input id="seekSlider" type="range" min="0" max="100" step="1" value="0" />
+    <span>100%</span>
+  </label>
+  <div id="seekPercent" class="seekPercent">0%</div>
+</div>
+    </div>
+  </footer>
+
+  <script type="module" src="../dist/demo/demo.js"></script>
+</body>
+</html>
