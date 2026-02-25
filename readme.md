@@ -92,47 +92,77 @@ Open:
 
 
 
-## Web Admin Install
+## Production bundle (Dock Widget)
 
-If you want the **Dock** UI on hundreds of pages (without copy/pasting markup), use the **Dock Widget**.
+If you want a deployable Dock Widget with minimal network requests, generate the **production bundle** (1 JS + 1 CSS).
 
-### 1) Copy files to your web root
+### Build
 
-Copy these folders to your server (example path shown):
+```bash
+npm install
+npm run build:prod:dock
+```
 
-- `dist/`
-- `dock-widget/`
+Outputs:
+
+- `dist-bundle/inlinereader-dock.min.js`
+- `dist-bundle/inlinereader-dock.min.css`
+
+### Test locally
+
+Serve the repo and open:
+
+- `http://localhost:8000/examples/dock/index.bundle.html`
+
+
+## Web Admin Install (Bundled Dock Widget)
+
+If you want the **Dock** UI on hundreds of pages (without copy/pasting markup), deploy the **bundled Dock Widget**.
+
+### 1) Build the bundle (on a dev machine)
+
+```bash
+npm install
+npm run build:prod:dock
+```
+
+### 2) Copy files to your web root
+
+Copy this folder to your server (example path shown):
+
+- `dist-bundle/`
 
 Target layout:
 
 ```
 /var/www/html/inlinereader/
-  dist/
-  dock-widget/
+  dist-bundle/
+    inlinereader-dock.min.js
+    inlinereader-dock.min.css
 ```
 
-You do **not** need Node.js on the web server if you copy the already-built `dist/` output.
+You do **not** need Node.js on the web server—just serve the static files.
 
-### 2) Add the 2-line snippet to your site template
+### 3) Add the one-line snippet to your site template
 
 Add this to a shared header/footer template so it loads on every page:
 
 ```html
-<link rel="stylesheet" href="/inlinereader/dock-widget/dock-widget.css">
-<script type="module" src="/inlinereader/dock-widget/dock-widget.js"></script>
+<script type="module"
+        src="/inlinereader/dist-bundle/inlinereader-dock.min.js"
+        data-ir-root="#content"></script>
 ```
 
-That injects the Dock at the bottom of the page and reads the page text.
+The widget mounts the Dock at the bottom of the page and loads its CSS automatically.
 
-### 3) Optional configuration
+### 4) Optional configuration
 
 For strict CSP (no inline scripts), configure the widget via **data-\*** attributes on the script tag:
 
 ```html
-<link rel="stylesheet" href="/inlinereader/dock-widget/dock-widget.css">
 <script
   type="module"
-  src="/inlinereader/dock-widget/dock-widget.js"
+  src="/inlinereader/dist-bundle/inlinereader-dock.min.js"
   data-ir-root="main"
   data-ir-enable-load-url="false"
 ></script>
@@ -143,7 +173,10 @@ Supported attributes:
 - `data-ir-root` (or `data-ir-root-selector`) — CSS selector for the main content root (optional).
 - `data-ir-enable-load-url` — reserved for future URL-loading UI; default is `false`.
 
-The Settings panel intentionally exposes only toggles + **Reload page text** (no root selector / URL controls).
+### Caching note
+
+For best performance, serve the bundle with long-lived caching (e.g., `Cache-Control: public, max-age=31536000`) and version filenames when you start publishing releases.
+
 
 ## Website security notes
 

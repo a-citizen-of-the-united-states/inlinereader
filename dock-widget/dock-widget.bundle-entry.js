@@ -167,7 +167,7 @@ import { mountDock } from "./dock-app.js";
       onDockHeightChanged: (h) => {
         const px = `${Math.max(0, h)}px`;
         spacer.style.height = px;
-        try { document.documentElement.style.setProperty('--ir-dock-offset', px); } catch {}
+        try { document.documentElement.style.setProperty('--dock-offset', px); } catch {}
       },
     });
   } catch (e) {

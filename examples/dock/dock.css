@@ -401,6 +401,63 @@ label input[type="range"] {
   line-height: 1;
   padding: 0;
 }
+/* Play button hint effects (applied by JS per refresh until Play is used). */
+.playPauseBtn.irHintPulse {
+  position: relative;
+  overflow: visible;
+}
+
+.playPauseBtn.irHintPulse::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 2px solid var(--range-fill);
+  opacity: 0.35;
+  transform: scale(1);
+  pointer-events: none;
+  animation: irPlayPulse 1.8s ease-out infinite;
+}
+
+@keyframes irPlayPulse {
+  0%   { transform: scale(1.0); opacity: 0.35; }
+  70%  { transform: scale(1.22); opacity: 0.0; }
+  100% { transform: scale(1.22); opacity: 0.0; }
+}
+
+.playPauseBtn.irHintShimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.playPauseBtn.irHintShimmer::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: -70%;
+  width: 45%;
+  height: 170%;
+  transform: rotate(20deg) translateX(-160%);
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%);
+  pointer-events: none;
+  animation: irPlayShimmer 4.6s ease-out infinite;
+}
+
+@keyframes irPlayShimmer {
+  0%   { transform: rotate(20deg) translateX(-160%); }
+  62%  { transform: rotate(20deg) translateX(-160%); }
+  100% { transform: rotate(20deg) translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playPauseBtn.irHintPulse::after,
+  .playPauseBtn.irHintShimmer::after {
+    animation: none;
+  }
+}
 
 .settingsToggle {
   flex: 0 0 auto;
@@ -484,6 +541,14 @@ label input[type="range"] {
   border: 1px solid var(--border);
 }
 
+
+.advField select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--page-fg);
+}
 .advRow.checks {
   gap: 14px;
 }

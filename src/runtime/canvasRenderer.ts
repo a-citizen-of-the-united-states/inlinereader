@@ -20,6 +20,7 @@ export class CanvasRenderer {
 
   private lastWord = "";
   private lastOpacity = 1;
+
   private lastSuffix = "";
   private lastLeftGhost = "";
   private lastRightTokens: string[] = [];
@@ -309,7 +310,11 @@ export class CanvasRenderer {
   }
 
   private redraw() {
-    if (!this.lastWord) return;
+    if (!this.lastWord) {
+      this.clearCanvas();   // paint the theme background immediately
+      return;
+    }
+
     this.drawWord(this.lastWord, {
       opacity: this.lastOpacity,
       suffix: this.lastSuffix,

@@ -172,6 +172,8 @@
   animation: irDockPulse 1.6s ease-in-out infinite;
 }
 
+.dockHandle { touch-action: none; }
+
 @keyframes irDockPulse {
   0% {
     transform: translate(-50%, -50%) scale(1);
@@ -203,6 +205,16 @@
 .irDock #readerPanel[data-collapsed="true"] {
   padding-top: 8px;
   padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+
+/* When collapsed, hide the resize grip (only the toggle remains). */
+.irDock #readerPanel[data-collapsed="true"] .dockHandle {
+  margin-bottom: 0;
+  cursor: default;
+}
+
+.irDock #readerPanel[data-collapsed="true"] .dockGrip {
+  display: none;
 }
 
 .irDock #readerPanel #dockBody {
@@ -251,6 +263,63 @@
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
+}
+/* Play button hint effects (applied by JS per refresh until Play is used). */
+.irDock .playPauseBtn.irHintPulse {
+  position: relative;
+  overflow: visible;
+}
+
+.irDock .playPauseBtn.irHintPulse::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 16px;
+  border: 2px solid var(--range-fill);
+  opacity: 0.35;
+  transform: scale(1);
+  pointer-events: none;
+  animation: irPlayPulse 1.8s ease-out infinite;
+}
+
+@keyframes irPlayPulse {
+  0%   { transform: scale(1.0); opacity: 0.35; }
+  70%  { transform: scale(1.22); opacity: 0.0; }
+  100% { transform: scale(1.22); opacity: 0.0; }
+}
+
+.irDock .playPauseBtn.irHintShimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.irDock .playPauseBtn.irHintShimmer::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: -70%;
+  width: 45%;
+  height: 170%;
+  transform: rotate(20deg) translateX(-160%);
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%);
+  pointer-events: none;
+  animation: irPlayShimmer 4.6s ease-out infinite;
+}
+
+@keyframes irPlayShimmer {
+  0%   { transform: rotate(20deg) translateX(-160%); }
+  62%  { transform: rotate(20deg) translateX(-160%); }
+  100% { transform: rotate(20deg) translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .irDock .playPauseBtn.irHintPulse::after,
+  .irDock .playPauseBtn.irHintShimmer::after {
+    animation: none;
+  }
 }
 
 .irDock .settingsToggle {
@@ -394,6 +463,17 @@
   min-width: 220px;
 }
 
+
+.irDock .advancedPanel select {
+  height: var(--ctl-h);
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--page-fg);
+}
 .irDock .iconBtn {
   width: var(--ctl-h);
   border-radius: 12px;
@@ -426,14 +506,21 @@
 /* Follow-along highlight (applies to page content) */
 .ir-segment {
   scroll-margin-top: 16px;
-  scroll-margin-bottom: calc(var(--dock-offset) + 16px);
+  scroll-margin-bottom: calc(var(--dock-offset, 0px) + 16px);
 }
 
 .ir-active {
-  background: var(--highlight-bg);
-  outline: 2px solid var(--highlight-border);
+  background: var(--highlight-bg, rgba(255, 243, 140, 0.35));
+  outline: 2px solid var(--highlight-border, rgba(255, 193, 7, 0.7));
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ir-active {
+    background: var(--highlight-bg, rgba(255, 243, 140, 0.16));
+    outline: 2px solid var(--highlight-border, rgba(255, 193, 7, 0.55));
+  }
 }
 
 .ir-nonreadable {

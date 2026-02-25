@@ -7,9 +7,14 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc",
-    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+
+    "bundle:dock:css": "esbuild dock-widget/dock-widget.css --minify --outfile=dist-bundle/inlinereader-dock.min.css",
+    "bundle:dock": "esbuild dock-widget/dock-widget.bundle-entry.js --bundle --minify --format=esm --platform=browser --target=es2020 --outfile=dist-bundle/inlinereader-dock.min.js",
+    "build:prod:dock": "npm run clean && npm run build && npm run bundle:dock:css && npm run bundle:dock"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "esbuild": "^0.25.0"
   }
 }

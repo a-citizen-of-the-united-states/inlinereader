@@ -8,6 +8,7 @@ let __irDockCssVarTarget = document.documentElement;
 let __irDockOnHeight = null;
 let __irDockRootSelector = null;
 let __irDockEnableLoadUrl = false;
+let __irDockPlayHintStyle = "shimmer";
 
 const EMPTY_TEXT_FALLBACK = "(no text found)";
 const END_OF_SEGMENT_HOLD_MS = 250; // let last word land before advancing
@@ -17,15 +18,18 @@ const SPEED_MAX_WPM = 520;
 
 function __irCssEscape(s) {
     try {
-        if (typeof CSS !== 'undefined' && CSS && typeof CSS.escape === 'function') return CSS.escape(s);
+        if (typeof CSS !== 'undefined' && CSS && typeof CSS.escape === 'function')
+            return CSS.escape(s);
     } catch {}
     return String(s).replace(/[^a-zA-Z0-9_\-]/g, (ch) => `\${ch}`);
 }
 
 function byId(id) {
     const root = __irDockDomRoot || document;
-    if (root && typeof root.getElementById === 'function') return root.getElementById(id);
-    if (root && typeof root.querySelector === 'function') return root.querySelector(`#${__irCssEscape(id)}`);
+    if (root && typeof root.getElementById === 'function')
+        return root.getElementById(id);
+    if (root && typeof root.querySelector === 'function')
+        return root.querySelector(`#${__irCssEscape(id)}`);
     return document.getElementById(id);
 }
 
@@ -73,11 +77,13 @@ function setDisabled(el, disabled) {
 }
 
 function updateRangeFill(rangeEl) {
-    if (!rangeEl) return;
+    if (!rangeEl)
+        return;
     const min = Number(rangeEl.min || 0);
     const max = Number(rangeEl.max || 100);
     const v = Number(rangeEl.value);
-    if (!Number.isFinite(min) || !Number.isFinite(max) || max === min) return;
+    if (!Number.isFinite(min) || !Number.isFinite(max) || max === min)
+        return;
     const pct = Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
     rangeEl.style.setProperty("--pct", `${pct}%`);
 }
@@ -395,45 +401,47 @@ function init() {
         return;
     }
 
-    // Dock open/close (shutter collapse). Persist independently from size.
-    const DOCK_LS_KEY = "ir.dockOpen";
 
-    function setDockOpen(open, {
-        persist = true
-    } = {}) {
+    // Dock open/close (shutter collapse). We intentionally do NOT persist open/closed state.
+    // (Reloading the page should always start collapsed.)
+    function applyDockOffset() {
+        const h = readerPanel.offsetHeight || 0;
+
+        // Dock height must be visible to the *page* (follow-along / scroll margin).
+        // Don't tie this to cssVarTarget, because in the widget build cssVarTarget is the shadow-root wrapper (.irDock).
+        const root = __irDockDomRoot || document;
+        const doc = root.ownerDocument || (root.nodeType === 9 ? root : null) || (root.host && root.host.ownerDocument) || document;
+        const docEl = (doc && doc.documentElement) || document.documentElement;
+        docEl.style.setProperty("--dock-offset", `${h}px`);
+
+        if (typeof __irDockOnHeight === "function")
+            __irDockOnHeight(h);
+
+        return h;
+    }
+
+    function setDockOpen(open) {
         readerPanel.dataset.collapsed = open ? "false" : "true";
-
-        
 
         // Disable the resize affordance when collapsed (toggle remains usable).
         dockHandle.tabIndex = open ? 0 : -1;
-// Simple, obvious affordance.
+        // Simple, obvious affordance.
         dockToggle.textContent = open ? "▾" : "▴";
         dockToggle.title = open ? "Collapse dock" : "Expand dock";
         dockToggle.setAttribute("aria-label", open ? "Collapse dock" : "Expand dock");
 
-        if (persist) {
-            try {
-                localStorage.setItem(DOCK_LS_KEY, open ? "1" : "0");
-            } catch { /* ignore */
-            }
-        }
-
         // Keep page padding feeling immediate; RO will also catch this.
-        const h = readerPanel.offsetHeight || 0;
-        __irDockCssVarTarget.style.setProperty("--dock-offset", `${h}px`);
-            if (typeof __irDockOnHeight === "function") __irDockOnHeight(h);
+        applyDockOffset();
+
+        // Play-button hint is only relevant when dock is open.
+        if (open) schedulePlayHint();
+        else clearPlayHint();
     }
 
+    // Always start collapsed on page load.
     let dockOpen = false;
-    try {
-        dockOpen = localStorage.getItem(DOCK_LS_KEY) === "1";
-    } catch { /* ignore */
-    }
+    setDockOpen(dockOpen);
 
-    setDockOpen(dockOpen, {
-        persist: false
-    });
 
     // Expand affordance hint (Option C): after a short idle delay, pulse the expand button
     // ONLY if the dock is collapsed AND the user has not interacted with playback controls.
@@ -444,22 +452,27 @@ function init() {
 
     function clearHintPulse() {
         if (hintTimer != null) {
-            try { clearTimeout(hintTimer); } catch {}
+            try {
+                clearTimeout(hintTimer);
+            } catch {}
             hintTimer = null;
         }
         dockToggle.classList.remove("irPulse");
     }
 
     function markInteracted() {
-        if (hasInteracted) return;
+        if (hasInteracted)
+            return;
         hasInteracted = true;
         clearHintPulse();
     }
 
     function scheduleHintPulse() {
         clearHintPulse();
-        if (dockOpen) return;
-        if (hasInteracted) return;
+        if (dockOpen)
+            return;
+        if (hasInteracted)
+            return;
         hintTimer = setTimeout(() => {
             hintTimer = null;
             if (!dockOpen && !hasInteracted) {
@@ -469,15 +482,119 @@ function init() {
     }
 
     // Cancel the hint if the user is already interacting with the dock controls.
-    btnPlayPause.addEventListener("pointerdown", markInteracted, { passive: true });
-    speed.addEventListener("pointerdown", markInteracted, { passive: true });
-    seek.addEventListener("pointerdown", markInteracted, { passive: true });
-    speed.addEventListener("input", markInteracted, { passive: true });
-    seek.addEventListener("input", markInteracted, { passive: true });
-    settingsToggle.addEventListener("pointerdown", markInteracted, { passive: true });
-    dockHandle.addEventListener("pointerdown", markInteracted, { passive: true });
+    btnPlayPause.addEventListener("pointerdown", markInteracted, {
+        passive: true
+    });
+    speed.addEventListener("pointerdown", markInteracted, {
+        passive: true
+    });
+    seek.addEventListener("pointerdown", markInteracted, {
+        passive: true
+    });
+    speed.addEventListener("input", markInteracted, {
+        passive: true
+    });
+    seek.addEventListener("input", markInteracted, {
+        passive: true
+    });
+    settingsToggle.addEventListener("pointerdown", markInteracted, {
+        passive: true
+    });
+    dockHandle.addEventListener("pointerdown", markInteracted, {
+        passive: true
+    });
 
     scheduleHintPulse();
+
+    // Play button hint (pulse/shimmer). Default is shimmer. Removed after Play is used.
+    const PLAY_HINT_DELAY_MS = 1200;
+    var playHintTimer = null;
+    var hasPressedPlayThisRefresh = false;
+
+    function normalizePlayHintStyle(v) {
+        const s = (v || "").toString().trim().toLowerCase();
+        if (s === "pulse" || s === "shimmer" || s === "none")
+            return s;
+        return null;
+    }
+
+    var playHintStyle = normalizePlayHintStyle(__irDockPlayHintStyle) || "shimmer";
+
+    function clearPlayHint() {
+        if (playHintTimer != null) {
+            try { clearTimeout(playHintTimer); } catch {}
+            playHintTimer = null;
+        }
+        btnPlayPause.classList.remove("irHintPulse", "irHintShimmer");
+    }
+
+    function applyPlayHintClass() {
+        btnPlayPause.classList.remove("irHintPulse", "irHintShimmer");
+        if (playHintStyle === "pulse")
+            btnPlayPause.classList.add("irHintPulse");
+        else if (playHintStyle === "shimmer")
+            btnPlayPause.classList.add("irHintShimmer");
+    }
+
+    function schedulePlayHint() {
+        clearPlayHint();
+        if (!dockOpen)
+            return;
+        if (hasPressedPlayThisRefresh)
+            return;
+        if (playHintStyle === "none")
+            return;
+
+        playHintTimer = setTimeout(() => {
+            playHintTimer = null;
+            if (!dockOpen || hasPressedPlayThisRefresh)
+                return;
+            applyPlayHintClass();
+        }, PLAY_HINT_DELAY_MS);
+    }
+
+    function setPlayHintStyle(style, preview = false) {
+        const norm = normalizePlayHintStyle(style) || "shimmer";
+        playHintStyle = norm;
+        __irDockPlayHintStyle = norm;
+
+        if (preview) {
+            // Allow the example page to preview different styles even after Play was pressed.
+            hasPressedPlayThisRefresh = false;
+            clearPlayHint();
+            applyPlayHintClass();
+            return;
+        }
+
+        schedulePlayHint();
+    }
+
+    // Stop the hint on first Play.
+    btnPlayPause.addEventListener("click", () => {
+        hasPressedPlayThisRefresh = true;
+        clearPlayHint();
+    }, { capture: true });
+
+    // Allow host pages / examples to change hint style without rebuilding.
+    function handleHintStyleEvent(e) {
+        const d = (e && e.detail != null) ? e.detail : null;
+        if (typeof d === "string") {
+            setPlayHintStyle(d, true);
+            return;
+        }
+        if (d && typeof d === "object") {
+            setPlayHintStyle(d.style, !!d.preview);
+        }
+    }
+
+    try {
+        const evtTarget = (__irDockDomRoot && __irDockDomRoot.addEventListener) ? __irDockDomRoot : document;
+        evtTarget.addEventListener("ir:setPlayHintStyle", handleHintStyleEvent);
+        if (evtTarget !== document) {
+            document.addEventListener("ir:setPlayHintStyle", handleHintStyleEvent);
+        }
+    } catch {}
+
 
     // Transport UI will be initialized after state variables are declared.
 
@@ -493,17 +610,13 @@ function init() {
     // Dock sizing -> keep content visible
     if (typeof ResizeObserver !== "undefined") {
         const ro = new ResizeObserver(() => {
-            const h = readerPanel.offsetHeight || 0;
-            __irDockCssVarTarget.style.setProperty("--dock-offset", `${h}px`);
-            if (typeof __irDockOnHeight === "function") __irDockOnHeight(h);
+            applyDockOffset();
         });
         ro.observe(readerPanel);
     } else {
         // Fallback: update on window resize only.
         const updateDockOffset = () => {
-            const h = readerPanel.offsetHeight || 0;
-            __irDockCssVarTarget.style.setProperty("--dock-offset", `${h}px`);
-            if (typeof __irDockOnHeight === "function") __irDockOnHeight(h);
+            applyDockOffset();
         };
         window.addEventListener("resize", updateDockOffset);
         updateDockOffset();
@@ -557,28 +670,12 @@ function init() {
     let startH = DEFAULT_READER_H;
     let activePointerId = null;
 
-    function beginResize(e) {
-        // Ignore non-primary mouse buttons
-        if (e.pointerType === "mouse" && e.button !== 0)
-            return;
-        if (e.target === dockToggle || dockToggle.contains(e.target))
-            return;
-
-        
-        if (readerPanel.dataset.collapsed === "true")
-            return;
-resizing = true;
-        activePointerId = e.pointerId;
-        startY = e.clientY;
-        startH = getReaderH();
-        dockHandle.setPointerCapture(e.pointerId);
-        document.body.classList.add("ir-resizing");
-        e.preventDefault();
-    }
-
     function moveResize(e) {
-        if (!resizing || e.pointerId !== activePointerId)
+        if (!resizing)
             return;
+        if (activePointerId != null && e.pointerId !== activePointerId)
+            return;
+
         const dy = e.clientY - startY;
         setReaderH(startH - dy, {
             persist: false
@@ -587,25 +684,69 @@ resizing = true;
     }
 
     function endResize(e) {
-        if (!resizing || e.pointerId !== activePointerId)
+        if (!resizing)
             return;
+        if (activePointerId != null && e.pointerId !== activePointerId)
+            return;
+
         resizing = false;
         activePointerId = null;
-        document.body.classList.remove("ir-resizing");
+
+        window.removeEventListener("pointermove", moveResize);
+        window.removeEventListener("pointerup", endResize);
+        window.removeEventListener("pointercancel", endResize);
+
+        // Persist the final clamped height
         setReaderH(getReaderH(), {
             persist: true
         });
         e.preventDefault();
     }
 
-    dockHandle.addEventListener("pointerdown", beginResize);
-    dockHandle.addEventListener("pointermove", moveResize);
-    dockHandle.addEventListener("pointerup", endResize);
-    dockHandle.addEventListener("pointercancel", endResize);
+    function beginResize(e) {
+        if (readerPanel.dataset.collapsed === "true")
+            return;
+
+        // Only left-click for mouse; touch/pen always ok.
+        if (e.pointerType === "mouse" && e.button !== 0)
+            return;
+
+        // If they clicked the expand/collapse toggle, don't treat it as a resize drag.
+        if (e.target === dockToggle || dockToggle.contains(e.target))
+            return;
+
+        resizing = true;
+        activePointerId = e.pointerId;
+        startY = e.clientY;
+        startH = getReaderH();
+
+        // Capture if available, but don't depend on it.
+        try {
+            dockHandle.setPointerCapture(e.pointerId);
+        } catch { /* ignore */
+        }
+
+        window.addEventListener("pointermove", moveResize, {
+            passive: false
+        });
+        window.addEventListener("pointerup", endResize, {
+            passive: false
+        });
+        window.addEventListener("pointercancel", endResize, {
+            passive: false
+        });
+
+        e.preventDefault();
+    }
+
+    dockHandle.addEventListener("pointerdown", beginResize, {
+        passive: false
+    });
 
     // Keyboard resize (accessibility)
     dockHandle.addEventListener("keydown", (e) => {
-        if (readerPanel.dataset.collapsed === "true") return;
+        if (readerPanel.dataset.collapsed === "true")
+            return;
         const step = e.shiftKey ? 48 : 16;
         if (e.key === "ArrowUp") {
             e.preventDefault();
@@ -631,10 +772,16 @@ resizing = true;
     }
     chkSkipNonReadable.addEventListener("change", () => {
         syncTogglePolicy();
-        buildFromCurrentPage({ autoplay: false });
+        buildFromCurrentPage({
+            autoplay: false
+        });
     });
-    chkReadLists.addEventListener("change", () => buildFromCurrentPage({ autoplay: false }));
-    chkPauseNonReadable.addEventListener("change", () => buildFromCurrentPage({ autoplay: false }));
+    chkReadLists.addEventListener("change", () => buildFromCurrentPage({
+            autoplay: false
+        }));
+    chkPauseNonReadable.addEventListener("change", () => buildFromCurrentPage({
+            autoplay: false
+        }));
     syncTogglePolicy();
 
     // Settings (advanced) toggle
@@ -819,13 +966,13 @@ resizing = true;
     }
 
     function updateTransportUi() {
-    const playing = !!isPlaying;
-    btnPlayPause.textContent = playing ? "❚❚" : "▶";
-    btnPlayPause.setAttribute("aria-label", playing ? "Pause" : "Play");
-    btnPlayPause.setAttribute("aria-pressed", playing ? "true" : "false");
-    btnPlayPause.title = playing ? "Pause" : "Play";
-    readerPanel.classList.toggle("isPaused", !playing);
-}
+        const playing = !!isPlaying;
+        btnPlayPause.textContent = playing ? "❚❚" : "▶";
+        btnPlayPause.setAttribute("aria-label", playing ? "Pause" : "Play");
+        btnPlayPause.setAttribute("aria-pressed", playing ? "true" : "false");
+        btnPlayPause.title = playing ? "Pause" : "Play";
+        readerPanel.classList.toggle("isPaused", !playing);
+    }
 
     function applySpeedForSegment(seg) {
         const base = clamp01(Number(speed.value));
@@ -955,7 +1102,8 @@ resizing = true;
             return;
         }
 
-        const first = findNextReadable(0);
+        // Initial load should land on the first readable segment (avoid starting on images/tables).
+        const first = segments.findIndex(s => s && s.readable);
         if (first === -1) {
             setStatus("No readable content found.");
             setText(progressEl, "");
@@ -1174,7 +1322,9 @@ export function mountDock(domRoot = document, opts = {}) {
     __irDockOnHeight = opts.onDockHeightChanged || null;
     __irDockRootSelector = typeof opts.rootSelector === "string" ? opts.rootSelector : null;
     __irDockEnableLoadUrl = !!opts.enableLoadUrl;
+    __irDockPlayHintStyle = typeof opts.playHintStyle === "string" ? opts.playHintStyle : __irDockPlayHintStyle;
     const panel = byId('readerPanel');
-    if (panel && panel.dataset) panel.dataset.irMounted = '1';
+    if (panel && panel.dataset)
+        panel.dataset.irMounted = '1';
     return init();
 }
