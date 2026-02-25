@@ -6,7 +6,7 @@ export interface FileTokenSourceOptions {
   resumeQueueTokens?: number;
   /**
    * Absolute byte offset to start reading from.
-   * Used for demo-level seeking. Must be within [0, file.size].
+   * Used for runtime-level seeking. Must be within [0, file.size].
    */
   startOffsetBytes?: number;
 }

@@ -1,7 +1,7 @@
 {
   "name": "inlinereader",
   "version": "1.0.0",
-  "description": "RSVP/ORP word presentation core + demo with rewind navigation",
+  "description": "RSVP/ORP word presentation core + runtime host + dock/embed examples",
   "type": "module",
   "private": true,
   "license": "MIT",

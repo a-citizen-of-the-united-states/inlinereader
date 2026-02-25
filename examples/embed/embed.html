@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>InlineReader Embed Example</title>
+    <link rel="stylesheet" href="./embed.css" />
+  </head>
+
+  <body>
+    <article id="content">
+      <h1>Example content area</h1>
+      <p>
+        This is the page text we’ll feed into InlineReader. In your real embed,
+        you’d point at your site’s article container (main/article/etc).
+      </p>
+      <p>Scroll this page — the reader stays docked to the bottom.</p>
+      <p>Llama llama red pajama llama llama… (put any text here)</p>
+      <p>
+        More filler text so you can scroll and confirm the dock behavior. More
+        filler text so you can scroll and confirm the dock behavior. More filler
+        text so you can scroll and confirm the dock behavior.
+      </p>
+      <p>
+        More filler text so you can scroll and confirm the dock behavior. More
+        filler text so you can scroll and confirm the dock behavior. More filler
+        text so you can scroll and confirm the dock behavior.
+      </p>
+      <p>
+        More filler text so you can scroll and confirm the dock behavior. More
+        filler text so you can scroll and confirm the dock behavior. More filler
+        text so you can scroll and confirm the dock behavior.
+      </p>
+    </article>
+
+    <div id="readerPanel" role="region" aria-label="InlineReader dock">
+      <div id="readerHost" aria-label="InlineReader"></div>
+      <div class="controls" aria-label="InlineReader controls">
+        <button id="readPage" type="button">Read #content</button>
+        <button id="replay" type="button">Replay</button>
+        <label>
+          Speed
+          <input id="speed" type="range" min="0" max="1" step="0.01" value="0.35" />
+        </label>
+        <button id="playPause" type="button">Play</button>
+      </div>
+    </div>
+    <script type="module" src="./embed.js"></script>
+  </body>
+</html>

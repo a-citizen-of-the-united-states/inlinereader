@@ -53,7 +53,7 @@ export class BufferedTokenSource implements TokenSource {
   }
 
   /**
-   * Demo/policy-only visibility into buffered tokens.
+   * Runtime/policy-only visibility into buffered tokens.
    * Does not advance playback; may trigger a refill to satisfy requested size.
    */
   peekFuture(count: number): readonly Token[] {
@@ -64,7 +64,7 @@ export class BufferedTokenSource implements TokenSource {
   }
 
   /**
-   * Demo/policy-only visibility into recently played tokens.
+   * Runtime/policy-only visibility into recently played tokens.
    * Returns the most recent tokens in forward-playback order.
    */
   peekPast(count: number): readonly Token[] {

@@ -1,9 +1,9 @@
-import type { CoreConfigOverride } from "../src/coreConfig.js";
+import type { CoreConfigOverride } from "./coreConfig.js";
 import type {
   InlineReaderHandle,
   RenderState,
   RenderTransformCtx,
-} from "../src/demo/index.js";
+} from "./runtime/index.js";
 
 export type KeyMode = "raw" | "edgePunct" | "edgePunctLower";
 export type SuperscriptMode = "off" | "runs" | "alwaysAboveWpm";
@@ -117,7 +117,7 @@ export function createDuplicateRunsDecorator(args: {
 }): (state: RenderState, ctx?: RenderTransformCtx) => RenderState {
   const cfg = parseConfig(args.configJson);
 
-  // Demo-only duplicate-run cues. Keeps RSVP cadence and ORP anchor stable.
+  // Runtime-only duplicate-run cues. Keeps RSVP cadence and ORP anchor stable.
   // Display text stays raw; repeat key is policy. All cues are canvas decorators.
   let prevDisplay = "";
   let prevKey = "";
@@ -173,7 +173,7 @@ export function createDuplicateRunsDecorator(args: {
 
     const isFwd = !isRewinding;
 
-    // Superscript draw policy (demo-only):
+    // Superscript draw policy (runtime-only):
     // - "runs": superscripts only for true duplicate runs
     // - "alwaysAboveWpm": superscripts only for true duplicate runs *and only*
     //   when WPM ≥ superscriptMinWpm (useful to reduce clutter at slower speeds)

@@ -1,8 +1,8 @@
 import { InlineReader } from "../src/inlineReader.js";
 import type { CoreConfigOverride } from "../src/coreConfig.js";
-import type { InlineReaderHandle } from "../src/demo/index.js";
-import { ProgressOverlay } from "../demo/progressOverlay.js";
-import { createDuplicateRunsDecorator } from "./duplicateRunsDecorator.js";
+import type { InlineReaderHandle } from "../src/runtime/index.js";
+import { ProgressOverlay } from "./progressOverlay.js";
+import { createDuplicateRunsDecorator } from "../src/duplicateRunsDecorator.js";
 
 type FileSourceConfigOverride = {
   chunkBytes?: number;
@@ -10,7 +10,7 @@ type FileSourceConfigOverride = {
   resumeQueueTokens?: number;
 };
 
-type DemoConfigJson = CoreConfigOverride & {
+type WorkbenchConfigJson = CoreConfigOverride & {
   file?: FileSourceConfigOverride;
 };
 
@@ -22,13 +22,13 @@ function finiteIntOr(fallback: number, value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : fallback;
 }
 
-async function loadOptionalDemoConfig(): Promise<DemoConfigJson | undefined> {
+async function loadOptionalWorkbenchConfig(): Promise<WorkbenchConfigJson | undefined> {
   try {
     const res = await fetch("./core.config.json", { cache: "no-store" });
     if (!res.ok) return undefined;
     const json = (await res.json()) as unknown;
     if (!isRecord(json)) return undefined;
-    return json as DemoConfigJson;
+    return json as WorkbenchConfigJson;
   } catch {
     return undefined;
   }
@@ -39,10 +39,10 @@ function clampWholePercent(v: number): number {
 }
 
 (async () => {
-  const configJson = await loadOptionalDemoConfig();
+  const configJson = await loadOptionalWorkbenchConfig();
   const coreConfig: CoreConfigOverride | undefined = configJson;
 
-  // Local-file ingestion defaults (overridable via demo config).
+  // Local-file ingestion defaults (overridable via workbench config).
   const fileDefaults = {
     maxQueueTokens: 80,
     resumeQueueTokens: 10,
@@ -153,7 +153,7 @@ function clampWholePercent(v: number): number {
 
 
 
-  // Seek (demo-only). Progress slider remains read-only.
+  // Seek (workbench-only). Progress slider remains read-only.
   seekSlider.disabled = true;
 
   seekSlider.addEventListener("pointerdown", () => {

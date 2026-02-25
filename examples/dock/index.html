@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>InlineReader Dock (Page reading + runs + seek)</title>
+    <link rel="stylesheet" href="./dock.css?v=1.0" />
+  </head>
+
+  <body>
+    <article id="content">
+      <h1>InlineReader Dock: page reading, repetition cues, and scrub seek</h1>
+      <p>
+        This example keeps the core RSVP/ORP engine deterministic while the page-layer
+        provides a practical reading experience: follow-along paragraph highlighting,
+        duplicate-run signaling, and a seek scrubber.
+      </p>
+
+      <h2>Repetition Blindness</h2>
+      <p>
+        InlineReader RSVP engine can be modified to overcome repeated text.
+        E.g. Llama Llama Red Pajama, Mama Llama, RUN, RUN, RUN!
+      </p>
+
+      <h2>Normal paragraphs read cleanly</h2>
+      <p>
+        InlineReader shines when it reads like a document. This paragraph is here
+        purely to give you a few sentences of normal prose to run through.
+      </p>
+
+      <h2>A list (skipped by default)</h2>
+      <p>
+        Lists usually don’t read like prose. The Dock defaults to skipping them, but you
+        can opt in under Settings.
+      </p>
+      <ul>
+        <li>First item with a short phrase.</li>
+        <li>Second item with a little more text to show cadence.</li>
+        <li>Third item.</li>
+      </ul>
+
+      <h2>A figure and a table</h2>
+      <p>
+        Non-readable blocks can be skipped, or treated as pause points (Settings).
+      </p>
+      <figure>
+        <img
+          alt="A placeholder illustration"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='220'%3E%3Crect width='100%25' height='100%25' fill='%23e9ecef'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236c757d' font-size='28'%3EIllustration%20placeholder%3C/text%3E%3C/svg%3E"
+        />
+        <figcaption>Illustration placeholder (often skipped or treated as a pause-point).</figcaption>
+      </figure>
+
+      <table>
+        <caption>Example table</caption>
+        <thead>
+          <tr><th>Column A</th><th>Column B</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Alpha</td><td>Bravo</td></tr>
+          <tr><td>Charlie</td><td>Delta</td></tr>
+        </tbody>
+      </table>
+
+      <h2>More paragraphs</h2>
+      <p>
+        The dock stays near the bottom (similar to chat UIs) so your eyes don’t have
+        to hunt for the word.
+      </p>
+      <p>
+        Hold down on the reader canvas to rewind.
+      </p>
+    </article>
+
+    <div id="readerPanel" data-collapsed="true" aria-label="InlineReader dock">
+      <div
+        id="dockHandle"
+        class="dockHandle"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Resize reader panel"
+        tabindex="0"
+      >
+        <div class="dockGrip" aria-hidden="true"></div>
+        <button
+          id="dockToggle"
+          class="dockToggle"
+          type="button"
+          aria-label="Expand dock"
+          title="Expand dock"
+        >
+          ▴
+        </button>
+      </div>
+
+      <div id="dockBody">
+        <div id="readerHost" aria-label="InlineReader host"></div>
+
+        <div class="primaryControls" aria-label="InlineReader controls">
+          <div class="transportRow" aria-label="Transport">
+            <label class="speed" aria-label="Speed">
+              <span class="label">Speed</span>
+              <div class="rangeWrap">
+                <input id="speed" type="range" min="0" max="1" step="0.01" value="0.35" />
+                <div id="wpm" class="rangeVal" aria-hidden="true">– wpm</div>
+              </div>
+            </label>
+
+            <button
+              id="playPause"
+              class="playPauseBtn"
+              type="button"
+              aria-label="Play"
+              aria-pressed="false"
+              title="Play"
+            >▶</button>
+
+            <button
+              id="settingsToggle"
+              class="settingsToggle"
+              type="button"
+              aria-label="Settings"
+              title="Settings"
+              aria-expanded="false"
+              aria-controls="advancedPanel"
+            >⚙<span id="settingsChevron" class="chev" aria-hidden="true">▸</span></button>
+
+            <label class="seek" aria-label="Seek">
+              <span class="label">Seek</span>
+              <div class="rangeWrap">
+                <input id="seek" type="range" min="0" max="100" step="1" value="0" />
+                <div id="seekPct" class="rangeVal" aria-hidden="true">0%</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="advancedPanel" class="advancedPanel" hidden>
+          <div class="advHeader">
+            <button id="reloadPage" class="iconBtn" type="button" title="Reload page text" aria-label="Reload page text">↺</button>
+          </div>
+
+          <div class="advRow checks">
+            <label><input id="skipNonReadable" type="checkbox" /> Headings + paragraphs only</label>
+            <label><input id="readLists" type="checkbox" /> Read lists</label>
+            <label><input id="pauseNonReadable" type="checkbox" checked /> Pause at figures/tables/code</label>
+            <label><input id="followAlong" type="checkbox" checked /> Follow along</label>
+            <label><input id="adaptiveCadence" type="checkbox" checked /> Adaptive cadence</label>
+          </div>
+        </div>
+
+        <div class="statusRow" aria-label="Status">
+          <div id="progress" class="statusItem"></div>
+          <div id="status" class="statusItem"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./dock.js?v=1.0"></script>
+  </body>
+</html>

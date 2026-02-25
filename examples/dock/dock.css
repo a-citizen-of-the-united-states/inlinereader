@@ -1,0 +1,563 @@
+/* examples/dock/dock.css */
+
+:root {
+  /* Theme */
+  --page-bg: #ffffff;
+  --page-fg: #111111;
+  --muted-fg: #555555;
+  --border: #dddddd;
+  --panel-bg: #fafafa;
+
+  --range-track: #e5e7eb;
+  --range-fill: #007bff;
+  --range-thumb: #ffffff;
+  --range-thumb-border: rgba(0, 0, 0, 0.22);
+  --range-h: 8px;
+
+  --range-val-bg: rgba(255, 255, 255, 0.78);
+  --range-val-border: rgba(0, 0, 0, 0.10);
+  --dock-pad: 12px;
+  --reader-height: 240px;
+  --dock-bg: var(--page-bg);
+  --dock-border: var(--border);
+  --dock-offset: 0px; /* JS sets at runtime */
+
+  /* Dock handle (panel resize affordance) */
+  --dock-handle-h: 22px;
+  --dock-grip-w: 64px;
+  --dock-grip-bar-h: 4px;
+  --dock-grip-gap: 5px;
+  --dock-grip-color: rgba(0, 0, 0, 0.22);
+  --dock-grip-color-hover: rgba(0, 0, 0, 0.32);
+  --dock-toggle-size: 30px;
+  --dock-toggle-bg: rgba(255, 255, 255, 0.92);
+  --dock-toggle-border: rgba(0, 0, 0, 0.14);
+  --dock-toggle-border-hover: rgba(0, 0, 0, 0.22);
+  --dock-toggle-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+  --dock-focus-ring: rgba(0, 123, 255, 0.55);
+
+  --dock-shutter-ms: 180ms;
+
+  --highlight-bg: rgba(255, 243, 140, 0.35);
+  --highlight-border: rgba(255, 193, 7, 0.7);
+
+  --ctl-h: 44px; /* control height for Advanced row inputs/buttons */
+}
+
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #0b0d10;
+    --page-fg: #e7e7e7;
+    --muted-fg: #b7b7b7;
+    --border: #2b2f36;
+    --panel-bg: #141821;
+
+    --dock-toggle-bg: rgba(20, 24, 33, 0.92);
+    --dock-toggle-border: rgba(255, 255, 255, 0.14);
+    --dock-toggle-border-hover: rgba(255, 255, 255, 0.22);
+    --dock-toggle-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+    --dock-grip-color: rgba(255, 255, 255, 0.22);
+    --dock-grip-color-hover: rgba(255, 255, 255, 0.32);
+
+    --highlight-bg: rgba(255, 243, 140, 0.16);
+    --highlight-border: rgba(255, 193, 7, 0.55);
+
+    --range-track: #2a3340;
+    --range-fill: #4da3ff;
+    --range-thumb: #0b0d10;
+    --range-thumb-border: rgba(255, 255, 255, 0.22);
+
+    --range-val-bg: rgba(0, 0, 0, 0.45);
+    --range-val-border: rgba(255, 255, 255, 0.12);
+  }
+
+  #readerHost { background: #111; }
+  button { background: #0f141c; border-color: var(--border); color: var(--page-fg); }
+  .advancedPanel { background: var(--panel-bg); border-color: var(--border); }
+  .statusItem { background: var(--panel-bg); border-color: var(--border); }
+  #content th, #content td { border-color: #3a414d; }
+}
+
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--page-bg);
+  color: var(--page-fg);
+}
+
+#content {
+  padding: 12px;
+  padding-bottom: calc(var(--dock-offset) + 24px);
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#content table {
+  border-collapse: collapse;
+  width: 100%;
+}
+#content th,
+#content td {
+  border: 1px solid #ccc;
+  padding: 6px 8px;
+}
+#content figure {
+  margin: 12px 0;
+}
+#content figure img {
+  max-width: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+#readerPanel {
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background: var(--dock-bg);
+  border-top: 1px solid var(--dock-border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+
+  padding: var(--dock-pad);
+  padding-bottom: calc(var(--dock-pad) + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* Resize handle (subtle, centered) */
+.dockHandle {
+  position: relative;
+  height: var(--dock-handle-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  cursor: ns-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.dockHandle:focus-visible {
+  outline: 2px solid var(--dock-focus-ring);
+  outline-offset: 3px;
+}
+
+.dockGrip {
+  width: var(--dock-grip-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dock-grip-gap);
+  opacity: 0.8;
+}
+
+.dockGrip::before,
+.dockGrip::after {
+  content: "";
+  width: 100%;
+  height: var(--dock-grip-bar-h);
+  border-radius: 999px;
+  background: var(--dock-grip-color);
+}
+
+.dockHandle:hover .dockGrip::before,
+.dockHandle:hover .dockGrip::after {
+  background: var(--dock-grip-color-hover);
+}
+
+.dockToggle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--dock-toggle-size);
+  height: var(--dock-toggle-size);
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--dock-toggle-border);
+  background: var(--dock-toggle-bg);
+  box-shadow: var(--dock-toggle-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.dockToggle:hover {
+  border-color: var(--dock-toggle-border-hover);
+}
+
+.dockToggle:active {
+  transform: translate(-50%, -50%) translateY(1px);
+}
+
+.dockToggle:focus-visible {
+  outline: 2px solid var(--dock-focus-ring);
+  outline-offset: 2px;
+}
+
+body.ir-resizing {
+  cursor: ns-resize;
+}
+
+/* Shutter collapse: everything under the handle */
+#dockBody {
+  overflow: hidden;
+  max-height: 2000px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    max-height var(--dock-shutter-ms) ease,
+    opacity 140ms ease,
+    transform var(--dock-shutter-ms) ease;
+  will-change: max-height, opacity, transform;
+}
+
+#readerPanel[data-collapsed="true"] {
+  padding-top: 8px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+
+#readerPanel[data-collapsed="true"] .dockHandle {
+  margin-bottom: 0;
+  cursor: default;
+}
+
+#readerPanel[data-collapsed="true"] .dockGrip {
+  display: none;
+}
+
+#readerPanel[data-collapsed="true"] #dockBody {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+#readerHost {
+  position: relative;
+  width: 100%;
+  height: var(--reader-height);
+  border: 1px solid var(--dock-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+}
+
+/* Primary controls: centered transport + obvious state */
+.primaryControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.transportRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.controlsRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+button {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--page-bg);
+  color: var(--page-fg);
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+label.speed,
+label.seek {
+  flex: 1 1 360px;
+  min-width: 260px;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+/* keep speed + seek visually symmetric */
+label.seek { flex-basis: 360px; }
+
+label .label {
+  font-size: 13px;
+  color: var(--page-fg);
+}
+
+label input[type="range"] {
+  width: 100%;
+}
+
+/* Range: consistent fill + centered value (works in light + dark) */
+.rangeWrap{
+  position: relative;
+  width: 100%;
+}
+
+.rangeWrap input[type="range"]{
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--range-h);
+  border-radius: 999px;
+  background: linear-gradient(to right,
+    var(--range-fill) 0%,
+    var(--range-fill) var(--pct, 0%),
+    var(--range-track) var(--pct, 0%),
+    var(--range-track) 100%);
+  outline: none;
+}
+
+.rangeWrap input[type="range"]::-webkit-slider-runnable-track{
+  height: var(--range-h);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.rangeWrap input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--range-thumb);
+  border: 1px solid var(--range-thumb-border);
+  margin-top: calc((var(--range-h) - 18px) / 2);
+}
+
+.rangeWrap input[type="range"]::-moz-range-track{
+  height: var(--range-h);
+  border-radius: 999px;
+  background: var(--range-track);
+}
+
+.rangeWrap input[type="range"]::-moz-range-progress{
+  height: var(--range-h);
+  border-radius: 999px;
+  background: var(--range-fill);
+}
+
+.rangeWrap input[type="range"]::-moz-range-thumb{
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--range-thumb);
+  border: 1px solid var(--range-thumb-border);
+}
+
+.rangeVal{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--range-val-bg);
+  border: 1px solid var(--range-val-border);
+  color: var(--page-fg);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--muted-fg);
+  min-width: 56px;
+  text-align: right;
+}
+
+.playPauseBtn {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border-color: #bbb;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+}
+
+.settingsToggle {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border-color: #bbb;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settingsToggle .chev {
+  font-size: 14px;
+  margin-left: 2px;
+}
+
+.settingsToggle.isOpen {
+  border-color: rgba(0, 123, 255, 0.55);
+}
+
+/* Clear, explicit paused state without changing engine semantics */
+#readerPanel.isPaused #readerHost::after {
+  content: "PAUSED";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+/* Advanced panel */
+.advancedPanel {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-bg);
+}
+
+.advHeader {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.advRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.advRow:first-child { margin-top: 0; }
+
+.advField {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--page-fg);
+}
+
+.advField input[type="text"] {
+  width: 280px;
+  max-width: 70vw;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.advRow.checks {
+  gap: 14px;
+}
+
+.advRow.checks label {
+  font-size: 13px;
+  color: var(--page-fg);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Status */
+.statusRow {
+  display: flex;
+  gap: 12px;
+  padding-top: 10px;
+  font-size: 13px;
+  color: var(--page-fg);
+}
+
+.statusItem {
+  flex: 1;
+  min-width: 220px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-bg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Follow-along highlight */
+.ir-segment {
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: calc(var(--dock-offset) + 16px);
+}
+
+.ir-active {
+  background: var(--highlight-bg);
+  outline: 2px solid var(--highlight-border);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.ir-nonreadable {
+  outline-style: dashed;
+}
+
+
+
+/* Advanced control sizing */
+.advancedPanel input[type="text"],
+.advancedPanel .advRow button {
+  height: var(--ctl-h);
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.advancedPanel input[type="text"] {
+  padding: 0 10px;
+}
+
+.advancedPanel .advRow button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+}
+
+.advancedPanel .advRow button.iconBtn {
+  width: var(--ctl-h);
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}

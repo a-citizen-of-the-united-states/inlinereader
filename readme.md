@@ -1,8 +1,8 @@
 # InlineReader
 
-InlineReader is a small **RSVP-style** word rendering control (**core engine + reference demo**).
+InlineReader is a small **RSVP-style** word rendering control (**core engine + host/runtime + dock UI**).
 
-It presents text one token at a time at a fixed cadence. The goal is to isolate and experiment with **timing, buffering/backpressure, forward/rewind navigation, byte-accurate progress, and canvas rendering**. It is **not** a finished reader application.
+It presents text one token at a time at a fixed cadence. The goal is to isolate and experiment with **timing, buffering/backpressure, forward/rewind navigation, byte-accurate progress, and canvas rendering**.
 
 The project is meant to be embedded, modified, or used as a reference.
 
@@ -13,29 +13,35 @@ InlineReader focuses on **presentation mechanics** and **efficient local-file st
 Intentionally out of scope:
 - content extraction (web/article parsing), libraries, sync, accounts
 - EPUB/PDF ingestion pipelines
-- “page” layout, highlighting systems, themes, or UI frameworks (demo-only territory)
+- “page” layout, highlighting systems, themes, or UI frameworks (runtime-only territory)
 - “speed-reading tricks” that rely on flicker/animation illusions at high WPM
 
 ## Characteristics
 
 - Word-by-word RSVP presentation
-- Optional ORP alignment (**demo**)
-- Canvas-based rendering (**demo**)
+- Optional ORP alignment (**runtime/workbench**)
+- Canvas-based rendering (**runtime/workbench**)
 - Deterministic engine timing (**core**)
-- Forward + reverse playback (demo wires rewind controls)
+- Forward + reverse playback (workbench wires rewind controls)
 - Streaming local-file ingestion with bounded queues (no full-file reads)
 - Byte-accurate progress (`playedBytes / totalBytes`)
 - Minimal dependencies
 
+## Recommended entry points
+
+- **Dock UI (default):** `examples/dock/` — practical page reading UI (seek scrubber, repetition cues, settings panel).
+- **Embed (minimal):** `examples/embed/embed.html` — smallest self-contained example for embedding in a page.
+- **Workbench (low-level):** `workbench/` — reference host + local-file loader + byte-accurate progress.
+
 ## Repo layout
 
 - `src/core/` — engine-only (timing, buffering semantics, token sources, emitted render facts)
-- `src/demo/` — demo-only (canvas renderer, DOM controls, config loading, decorators)
-- `demo/` — static demo page + CSS
+- `src/runtime/` — host/runtime layer (RAF scheduling + canvas renderer + input policy). Exported as **InlineReaderRuntime**.
+- `workbench/` — workbench page (TS + CSS) for local-file ingestion, seek, and byte-accurate progress
 - `samples/texts/` — optional sample texts + provenance notes (if present)
 - `dist/` — generated build output
 
-## Running the demo
+## Running locally
 
 ### Requirements
 - **Node.js 18+** (includes `npm`)
@@ -66,24 +72,96 @@ py -m http.server 8000
 ```
 
 Open:
-- http://localhost:8000/demo/index.html
+- http://localhost:8000/ (links to Dock + Workbench)
+- or directly: http://localhost:8000/examples/dock/index.html
+- embed: http://localhost:8000/examples/embed/embed.html
 
-> Don’t double-click `demo/index.html` from the filesystem. Browsers will block module imports without a server.
+> Don’t double-click the HTML files from the filesystem. Browsers will block module imports without a server.
 
-### Using the demo
+### Using the Workbench
 - Click **Load File** and choose a `.txt` file (UTF-8 recommended).
-- The demo shows:
+- The Workbench shows:
   - a **read-only Progress** indicator (percent) driven by byte metadata
   - a separate **Seek** control (scrubbable) that jumps on token boundaries
 - Optional sample texts (if included) live under `samples/texts/` (select via file picker).
 
-## Demo config (optional)
+### Using the Dock
+- The Dock reads the page content under a selector (default `#content`).
+- It can skip non-readable blocks (lists/figures/tables/code) by default.
+- Seek is scrubby but stays byte-accurate via the underlying core.
 
-The demo optionally loads `demo/core.config.json` (if present) to override defaults.
+
+
+## Web Admin Install
+
+If you want the **Dock** UI on hundreds of pages (without copy/pasting markup), use the **Dock Widget**.
+
+### 1) Copy files to your web root
+
+Copy these folders to your server (example path shown):
+
+- `dist/`
+- `dock-widget/`
+
+Target layout:
+
+```
+/var/www/html/inlinereader/
+  dist/
+  dock-widget/
+```
+
+You do **not** need Node.js on the web server if you copy the already-built `dist/` output.
+
+### 2) Add the 2-line snippet to your site template
+
+Add this to a shared header/footer template so it loads on every page:
+
+```html
+<link rel="stylesheet" href="/inlinereader/dock-widget/dock-widget.css">
+<script type="module" src="/inlinereader/dock-widget/dock-widget.js"></script>
+```
+
+That injects the Dock at the bottom of the page and reads the page text.
+
+### 3) Optional configuration
+
+For strict CSP (no inline scripts), configure the widget via **data-\*** attributes on the script tag:
+
+```html
+<link rel="stylesheet" href="/inlinereader/dock-widget/dock-widget.css">
+<script
+  type="module"
+  src="/inlinereader/dock-widget/dock-widget.js"
+  data-ir-root="main"
+  data-ir-enable-load-url="false"
+></script>
+```
+
+Supported attributes:
+
+- `data-ir-root` (or `data-ir-root-selector`) — CSS selector for the main content root (optional).
+- `data-ir-enable-load-url` — reserved for future URL-loading UI; default is `false`.
+
+The Settings panel intentionally exposes only toggles + **Reload page text** (no root selector / URL controls).
+
+## Website security notes
+
+InlineReader (Dock Widget) is meant to be safe to host as a static asset, but the usual web rules still apply:
+
+- **No cross-site requests by default.** The Dock widget reads text from the *current page DOM* and does not fetch remote URLs.
+- **No inline scripts required.** Use `data-` attributes for configuration to play nicely with strict CSP.
+- **Keep it same-origin.** Serve `/inlinereader/` from your own site. If you later add any URL-loading feature, keep it same-origin and behind your normal access controls.
+- **Don’t pass untrusted HTML into it.** It extracts text (not markup) from the page it’s running on; avoid injecting user-supplied HTML into your pages without sanitization.
+- **CSP suggestion (typical):** allow scripts/styles from your own origin and block inline scripts. Example policies vary by site, so treat this as guidance—not a one-size-fits-all.
+
+## Workbench config (optional)
+
+The workbench optionally loads `workbench/core.config.json` (if present) to override defaults.
 
 Recommended repo practice:
-- commit: `demo/core.config.example.json`
-- ignore: `demo/core.config.json` (local overrides)
+  - commit: `workbench/core.config.example.json`
+  - ignore: `workbench/core.config.json` (local overrides)
 
 ### Keys
 
@@ -137,7 +215,7 @@ A transient overlay to mitigate RSVP repetition blindness for **consecutive dupl
 }
 ```
 
-See `demo/core.config.example.json` for an example.
+See `workbench/core.config.example.json` for an example.
 
 ## Core facts and guarantees (compact)
 
@@ -147,7 +225,7 @@ Core is engine-only: it emits minimal render facts/state and performs no UI work
 - **Progress:** `playedBytes` is an absolute byte cursor that increases on forward consumption and decreases on rewind. `totalBytes` is the source size (when known). `progressRatio = playedBytes / totalBytes` in `[0, 1]` and can reach `1.0` at end-of-stream.
 - **Buffering:** Streaming token sources are supported without loading full files into memory. Bounded queues apply backpressure using `maxQueueTokens` / `resumeQueueTokens`.
 - **Rewind:** Rewind operates on played tokens and updates `playedBytes` accordingly. Trimming rewind history does not affect `playedBytes` or `progressRatio`.
-- **Boundary:** Core emits facts; Demo (or other consumers) own rendering, interaction, and presentation choices.
+- **Boundary:** Core emits facts; Runtime (or other consumers) own rendering, interaction, and presentation choices.
 
 ## License
 
@@ -156,3 +234,9 @@ MIT. See `LICENSE`.
 ## Status
 
 Foundational code. Interfaces and names may change. The goal is to remain small, fast, and easy to embed.
+
+## Disclaimer
+
+All trademarks and titles are the property of their respective owners and are used for identification/example purposes only. No endorsement is implied.
+
+“Llama Llama Red Pajama” is the title of a children’s book by Anna Dewdney; referenced here as an example of repeated words.

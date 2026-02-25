@@ -8,5 +8,8 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "demo"]
+  "include": [
+    "src",
+    "workbench"
+  ]
 }

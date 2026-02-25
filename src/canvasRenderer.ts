@@ -1,2 +1,2 @@
-// File: src/canvasRenderer.ts
-export * from "./demo/canvasRenderer.js";
+// Re-export CanvasRenderer (runtime layer)
+export * from "./runtime/canvasRenderer.js";

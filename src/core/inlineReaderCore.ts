@@ -33,7 +33,7 @@ export interface InlineReaderCoreOptions {
   autoplay?: boolean;
 
   /**
-   * Optional config override (typically loaded by the demo layer).
+   * Optional config override (typically loaded by the runtime layer).
    */
   config?: CoreConfigOverride;
 }
@@ -45,7 +45,7 @@ export interface ReaderProgress {
 
 /**
  * Core-only state emitted by the engine.
- * Rendering concerns (opacity, suffix, offsets, etc.) live in the demo layer.
+ * Rendering concerns (opacity, suffix, offsets, etc.) live in the runtime layer.
  */
 export interface BaseRenderState {
   text: string;
@@ -78,10 +78,10 @@ export interface InlineReaderCoreHandle {
   pause(): void;
   toggle(): void;
 
-  // capability only; demo decides binding/policy
+  // capability only; runtime decides binding/policy
   setRewind(active: boolean): void;
 
-  // demo drives scheduling
+  // runtime drives scheduling
   tick(nowMs: number): TickResult;
 
   setSpeed(value: number): void;
@@ -102,7 +102,7 @@ export interface InlineReaderCoreHandle {
   getBytePosition(): { playedBytes: number; totalBytes: number };
 
   /**
-   * Read-only visibility into the token buffer (demo/policy use).
+   * Read-only visibility into the token buffer (runtime/policy use).
    * These do not advance playback.
    */
   peekNextTokens(count: number): Token[];
@@ -281,7 +281,7 @@ export class InlineReaderCore {
           buildSource(src, boundary);
           bufferedSource?.setDirection(direction);
         })().catch(() => {
-          // ignore seek errors in demo context
+          // ignore seek errors in workbench context
         });
       },
 

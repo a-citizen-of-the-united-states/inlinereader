@@ -2,7 +2,7 @@ export interface DrawWordOptions {
   opacity?: number;
   suffix?: string;
 
-  // Demo-only peripheral context. Renderer stays passive.
+  // Runtime-only peripheral context. Renderer stays passive.
   leftGhost?: string;
   rightTokens?: string[];
   rightAfter?: string;
@@ -11,6 +11,8 @@ export interface DrawWordOptions {
 export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+
+  private lastDpr = 0;
 
   private zoom = 1.0;
   private readonly minZoom = 0.2;
@@ -54,9 +56,27 @@ export class CanvasRenderer {
     const dpr = window.devicePixelRatio || 1;
     const rect = this.canvas.getBoundingClientRect();
 
+    // If we're hidden/collapsed, skip. A later ResizeObserver/window resize
+    // will re-run this once we have a real size.
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+
+    // Avoid redundant work (ResizeObserver can fire frequently during drags).
+    if (
+      this.canvas.width === targetW &&
+      this.canvas.height === targetH &&
+      this.lastDpr === dpr
+    ) {
+      return;
+    }
+
+    this.lastDpr = dpr;
+
     // Backing store size
-    this.canvas.width = Math.round(rect.width * dpr);
-    this.canvas.height = Math.round(rect.height * dpr);
+    this.canvas.width = targetW;
+    this.canvas.height = targetH;
 
     // Logical coordinate space
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);

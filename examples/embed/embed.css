@@ -1,0 +1,95 @@
+/* examples/embed.css */
+
+:root {
+  /* Tweak these */
+  --dock-pad: 12px;
+  --reader-height: 240px; /* canvas area */
+  --controls-gap: 10px;
+  --dock-bg: #ffffff;
+  --dock-border: #dddddd;
+
+  /* JS sets this at runtime so the article never hides behind the dock. */
+  --dock-offset: 0px;
+}
+
+/* Page frame */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+/* The article/content scrolls in the normal page flow */
+#content {
+  padding: 12px;
+
+  /* Keep content from being hidden under the fixed dock.
+     JS updates --dock-offset based on the actual dock height. */
+  padding-bottom: calc(var(--dock-offset) + 24px);
+  box-sizing: border-box;
+}
+
+/* Docked reader panel: always visible */
+#readerPanel {
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background: var(--dock-bg);
+  border-top: 1px solid var(--dock-border);
+
+  padding: var(--dock-pad);
+  box-sizing: border-box;
+
+  /* Nice, subtle lift */
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+
+  /* iOS safe-area */
+  padding-bottom: calc(var(--dock-pad) + env(safe-area-inset-bottom));
+
+  display: grid;
+  gap: var(--controls-gap);
+}
+
+/* Host for your reader canvas/control */
+#readerHost {
+  width: 100%;
+  height: var(--reader-height);
+
+  border: 1px solid var(--dock-border);
+  border-radius: 10px;
+  overflow: hidden;
+
+  background: #111;
+}
+
+/* Controls row */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+button {
+  padding: 8px 10px;
+}
+
+input[type="range"] {
+  width: 180px;
+}
+
+label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --reader-height: 200px;
+  }
+}

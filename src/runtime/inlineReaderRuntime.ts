@@ -1,4 +1,4 @@
-// File: src/inlineReaderDemo.ts
+// File: src/runtime/inlineReaderRuntime.ts
 import { CanvasRenderer } from "./canvasRenderer.js";
 import {
   InlineReaderCore,
@@ -14,7 +14,7 @@ export interface RenderState extends BaseRenderState {
   suffix?: string;
 
   /**
-   * Optional peripheral context (demo-only).
+   * Optional peripheral context (runtime-only).
    */
   leftGhost?: string;
   rightTokens?: string[];
@@ -27,14 +27,14 @@ export interface RenderTransformCtx {
   msSinceAdvance: number;
 
   /**
-   * True while the demo is in press-and-hold rewind mode.
+   * True while the runtime is in press-and-hold rewind mode.
    * Core stays unaware; decorators may choose to change peripheral rendering.
    */
   rewinding?: boolean;
 
   /**
    * True for one render cycle after any explicit playback-head jump
-   * (seek/scrub/replay/source swap). Demo sets this; core remains unaware.
+   * (seek/scrub/replay/source swap). Runtime sets this; core remains unaware.
    */
   headJumped?: boolean;
 }
@@ -49,21 +49,21 @@ export type InlineReaderOptions = InlineReaderCoreOptions & {
   renderTransform?: (state: RenderState, ctx?: RenderTransformCtx) => RenderState;
 
   /**
-   * Demo-only scheduler hook.
+   * Runtime-only scheduler hook.
    *
-   * If it returns a positive number, demo will stop calling core.tick()
+   * If it returns a positive number, runtime will stop calling core.tick()
    * until that many milliseconds have elapsed.
    */
   schedule?: ScheduleFn;
 
   /**
-   * Demo-only tick observer.
-   * Called whenever demo calls core.tick().
+   * Runtime-only tick observer.
+   * Called whenever runtime calls core.tick().
    */
   onTick?: (r: TickResult) => void;
 };
 
-// Back-compat: demo expects rewind(active)
+// Back-compat: runtime expects rewind(active)
 export type InlineReaderHandle = Omit<InlineReaderCoreHandle, "setRewind"> & {
   rewind(active: boolean): void;
   setRewind(active: boolean): void;
@@ -81,7 +81,14 @@ function normalizeHoldMs(v: number | null | undefined): number | null {
   return ms > 0 ? ms : null;
 }
 
-export class InlineReaderDemo {
+/**
+ * InlineReaderRuntime is the "host" layer that wires the deterministic core
+ * to a real rendering surface and scheduling loop (RAF), and provides
+ * runtime/workbench-style input policies (e.g., press-and-hold rewind).
+ *
+ 
+ */
+export class InlineReaderRuntime {
   static mount(options: InlineReaderOptions): InlineReaderHandle {
     const container =
       typeof options.element === "string"
@@ -89,7 +96,7 @@ export class InlineReaderDemo {
         : options.element;
 
     if (!container) {
-      throw new Error("InlineReaderDemo: mount element not found");
+      throw new Error("InlineReaderRuntime: mount element not found");
     }
 
     const canvas = document.createElement("canvas");
@@ -110,7 +117,7 @@ export class InlineReaderDemo {
     let destroyed = false;
     let rafId = 0;
 
-    // Demo state (core remains timing/token-only)
+    // Runtime state (core remains timing/token-only)
     let playing = options.autoplay ?? false;
     let rewinding = false;
 
@@ -120,7 +127,7 @@ export class InlineReaderDemo {
     let lastAdvanceAtMs = 0;
 
     // One-shot flag indicating the playback head was explicitly moved (seek/scrub/replay/source swap).
-    // Demo-layer decorators can use this to clear transient state and avoid history-based false cues.
+    // Runtime-layer decorators can use this to clear transient state and avoid history-based false cues.
     let headJumped = false;
 
     const renderMayDependOnTime = !!options.renderTransform
@@ -195,9 +202,31 @@ export class InlineReaderDemo {
 
     rafId = requestAnimationFrame(frame);
 
-    // Demo owns resize + wheel zoom
+    // Runtime owns resize + wheel zoom
     const onResize = () => renderer.resize();
     window.addEventListener("resize", onResize);
+
+    // Also react to container size changes (dock resizing, shutters, layout reflows).
+    // Without this, the canvas backing store can lag behind its CSS size, causing
+    // the browser to non-uniformly scale the bitmap ("squashed/stretched" text).
+    let ro: ResizeObserver | null = null;
+    let resizeScheduled = false;
+    const scheduleResize = () => {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      requestAnimationFrame(() => {
+        resizeScheduled = false;
+        renderer.resize();
+      });
+    };
+
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(scheduleResize);
+      ro.observe(container);
+    }
+
+    // Catch initial layout sizing (flex/grid can settle after mount).
+    scheduleResize();
 
     let zoom = 1.0;
     const onWheel = (e: WheelEvent) => {
@@ -208,7 +237,7 @@ export class InlineReaderDemo {
     };
     canvas.addEventListener("wheel", onWheel, { passive: false });
 
-    // Demo transport policy: press-and-hold rewind
+    // Runtime transport policy: press-and-hold rewind
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
@@ -310,9 +339,11 @@ export class InlineReaderDemo {
         cancelAnimationFrame(rafId);
         core.destroy();
         window.removeEventListener("resize", onResize);
+        ro?.disconnect();
         canvas.removeEventListener("wheel", onWheel);
         container.removeChild(canvas);
       },
     };
   }
 }
+

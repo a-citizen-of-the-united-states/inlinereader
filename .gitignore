@@ -27,7 +27,7 @@ Desktop.ini
 *.swo
 
 # --- Local config overrides (commit the .example.json instead) ---
-demo/core.config.json
+workbench/core.config.json
 
 # --- Local tooling / scratch ---
 private/
