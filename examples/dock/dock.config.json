@@ -1,0 +1,24 @@
+{
+  "ui": {
+    "dock": {
+      "startExpanded": false,
+      "settingsOpen": false
+    },
+    "controls": {
+      "speed": 0.35
+    },
+    "settings": {
+      "skipNonReadable": false,
+      "readLists": false,
+      "pauseNonReadable": true,
+      "followAlong": true,
+      "adaptiveCadence": true
+    }
+  },
+  "speed": {
+    "minWpm": 30,
+    "maxWpm": 520,
+    "default": 0.35,
+    "autoAdvance": true
+  }
+}

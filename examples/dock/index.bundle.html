@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InlineReader Dock (Bundled)</title>
+</head>
+<body>
+  <main style="max-width: 70ch; margin: 24px auto; padding: 0 12px;">
+    <h1>InlineReader Dock (Bundled)</h1>
+    <p>This page loads the dock using the bundled output in <code>/dist-bundle/</code>.</p>
+    <div id="content">
+      <h2>Demo Content</h2>
+      <p>
+        Llama llama red pajama, reads word-by-word. Scroll a bit and hit play.
+      </p>
+      <p>
+        This is just placeholder page content. On your real site, point
+        <code>data-ir-root</code> at your article container (or omit it and let the widget use heuristics).
+      </p>
+    </div>
+  </main>
+
+  <!-- ONE tag (JS). The bundle injects the external CSS link automatically. -->
+  <script type="module"
+          src="/inlinereader/dist-bundle/inlinereader-dock.min.js"
+          data-ir-root="#content"></script>
+</body>
+</html>
