@@ -839,7 +839,7 @@ function init() {
     function clearActiveHighlight() {
         const active = document.querySelector(".ir-active");
         if (active)
-            active.classList.remove("ir-active");
+            active.classList.remove("ir-active", "ir-paused-hint");
     }
 
     function setActiveSegment(i) {
@@ -1019,6 +1019,8 @@ function init() {
                 isPlaying = false;
                 if (reader)
                     reader.pause();
+                if (seg.el)
+                    seg.el.classList.add("ir-paused-hint");
                 updateTransportUi();
                 setStatus(`Paused at ${seg.label || seg.kind}. Press Play to continue.`);
                 setProgressText();
