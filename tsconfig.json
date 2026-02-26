@@ -8,8 +8,6 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": [
-    "src",
-    "workbench"
-  ]
+  "include": ["src", "workbench"],
+  "exclude": ["**/*.test.ts", "**/*.spec.ts"]
 }

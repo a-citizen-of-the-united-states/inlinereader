@@ -74,7 +74,8 @@ export type InlineReaderHandle = Omit<InlineReaderCoreHandle, "setRewind"> & {
 
 export type { InlineReaderSource };
 
-function normalizeHoldMs(v: number | null | undefined): number | null {
+/** @internal Used by runtime schedule handling; exported for unit tests. */
+export function normalizeHoldMs(v: number | null | undefined): number | null {
   if (v == null) return null;
   if (!Number.isFinite(v)) return null;
   const ms = Math.max(0, v);
