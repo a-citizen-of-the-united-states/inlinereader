@@ -1,6 +1,8 @@
 # InlineReader
 
-InlineReader is a small **RSVP-style** word rendering control (**core engine + host/runtime + dock UI**).
+InlineReader helps readers move through books and web articles faster by reducing the need for constant eye movement across the page. The project includes demos that show how a web developer can embed a small control at the bottom of an article with a simple reference. When opened, it expands into a focused reading mode that lets the user control the speed of the text, making reading quicker and easier on the eyes.
+
+It is a small **RSVP-style** word rendering control (**core engine + host/runtime + dock UI**).
 
 It presents text one token at a time at a fixed cadence. The goal is to isolate and experiment with **timing, buffering/backpressure, forward/rewind navigation, byte-accurate progress, and canvas rendering**.
 
